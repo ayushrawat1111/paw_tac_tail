@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Paw Tac Tail · Cat vs Dog Duel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #F2F7EF;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+
+    .app-card {
+      max-width: 420px;
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 48px;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    /* Brand Header - Deep Teal with vibrant paw icons */
+    .brand {
+      background: #264653;
+      padding: 20px 20px 16px;
+      text-align: center;
+    }
+    .brand h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      text-shadow: 2px 2px 0 #1A3A44;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    /* Vibrant paw icons - matching the orange gradient theme */
+    .brand h1 .paw-icon-left, 
+    .brand h1 .paw-icon-right {
+      font-size: 1.9rem;
+      display: inline-block;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.15));
+      background: linear-gradient(135deg, #FFB347, #FF8C42, #FF5722);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+    .brand p {
+      color: #E9F5E1;
+      font-size: 0.7rem;
+      font-weight: 500;
+      margin-top: 8px;
+      font-style: italic;
+      letter-spacing: 0.3px;
+    }
+
+    /* Scoreboard Row */
+    .scoreboard-row {
+      display: flex;
+      gap: 14px;
+      padding: 20px 20px 14px;
+      background: #FFFFFF;
+      border-bottom: 2px solid #E8EDE4;
+    }
+    .score-card {
+      flex: 1;
+      border-radius: 32px;
+      padding: 12px 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .score-card.dog-card {
+      background: linear-gradient(135deg, #FFF3E8 0%, #FFE4D6 100%);
+      border-left: 5px solid #FF5722;
+      border-right: 1px solid #FFD6C4;
+    }
+    .score-card.cat-card {
+      background: linear-gradient(135deg, #E8F4FF 0%, #D6EAFF 100%);
+      border-left: 5px solid #2196F3;
+      border-right: 1px solid #C0DAF5;
+    }
+    .score-card .player-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dog-name { color: #FF5722; }
+    .cat-name { color: #2196F3; }
+    .score-card .player-icon { font-size: 1.3rem; }
+    .score-card .player-points {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 6px;
+      letter-spacing: -1px;
+    }
+    .dog-points { color: #FF5722; }
+    .cat-points { color: #2196F3; }
+    .score-card.active-turn {
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(255, 87, 34, 0.2);
+      background: #FFF8F0;
+    }
+
+    /* Control Bar */
+    .control-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E8EDE4;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .round-badge {
+      background: #E8EDE4;
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-weight: 600;
+      color: #264653;
+      font-size: 0.75rem;
+    }
+    .action-buttons { display: flex; gap: 10px; }
+    .back-btn, .reset-btn {
+      border: none;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.7rem;
+      cursor: pointer;
+      background: #E8EDE4;
+      color: #264653;
+      transition: 0.08s linear;
+    }
+    .back-btn:active, .reset-btn:active { transform: scale(0.96); background: #D4DDCC; }
+
+    /* Setup Panel */
+    .setup-panel {
+      padding: 20px 20px 28px;
+      background: #FFFFFF;
+    }
+    .players-setup {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .setup-card {
+      flex: 1;
+      background: #FCFEF9;
+      border-radius: 32px;
+      padding: 14px;
+      border: 1.5px solid #E8EDE4;
+    }
+    .setup-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .dog-label { color: #FF5722; }
+    .cat-label { color: #2196F3; }
+    .name-suggestion-wrapper {
+      position: relative;
+      margin: 8px 0 12px;
+    }
+    .setup-name-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid #E0E8D8;
+      padding: 12px 16px;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .setup-name-input:focus {
+      border-color: #FF5722;
+      box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.1);
+    }
+    .suggestions-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      margin-top: 6px;
+      z-index: 20;
+      list-style: none;
+      overflow: hidden;
+      border: 1px solid #E0E8D8;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .suggestions-list li {
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: #FF5722;
+      transition: 0.05s;
+    }
+    .suggestions-list li:hover { background: #FFF3E8; }
+    .icon-selector {
+      display: flex;
+      gap: 16px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .icon-option {
+      flex: 1;
+      background: #F0F5EA;
+      border: none;
+      border-radius: 60px;
+      padding: 12px 0;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-option.active {
+      background: linear-gradient(135deg, #FF5722, #FF8A50);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);
+      transform: scale(1.02);
+    }
+    .rounds-setup {
+      background: #FCFEF9;
+      border-radius: 60px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      border: 1.5px solid #E8EDE4;
+    }
+    .rounds-setup label {
+      font-weight: 600;
+      color: #264653;
+      font-size: 0.8rem;
+    }
+    .rounds-control { display: flex; align-items: center; gap: 10px; }
+    .rounds-number-input {
+      background: #FFFFFF;
+      border: 1.5px solid #E0E8D8;
+      border-radius: 60px;
+      padding: 10px 18px;
+      width: 85px;
+      font-size: 1rem;
+      text-align: center;
+      font-weight: bold;
+      font-family: monospace;
+      color: #264653;
+    }
+    .start-duel-btn {
+      background: linear-gradient(135deg, #FF5722 0%, #FF8A50 100%);
+      border: none;
+      padding: 14px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: 0 4px 0 #C7411A;
+      transform: translateY(-1px);
+    }
+    .start-duel-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    /* Game Arena */
+    .game-arena {
+      padding: 16px 20px 28px;
+      background: #FFFFFF;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      aspect-ratio: 1 / 1;
+      max-width: 340px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .cell {
+      background: #FCFEF9;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 5px 0 #D4DDCC;
+      transform: translateY(-2px);
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+    .cell:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #D4DDCC;
+    }
+    .cell.dog-cell {
+      background: linear-gradient(145deg, #FFF0E6, #FFE4D6);
+      box-shadow: 0 5px 0 #FF5722;
+    }
+    .cell.cat-cell {
+      background: linear-gradient(145deg, #E8F4FF, #D6EAFF);
+      box-shadow: 0 5px 0 #2196F3;
+    }
+    .cell.win-cell {
+      background: #FFE66D !important;
+      box-shadow: 0 0 0 4px #FFB347;
+      transform: scale(0.97);
+      animation: winPulse 0.3s ease;
+    }
+    @keyframes winPulse {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(0.97); }
+    }
+    .status-message {
+      text-align: center;
+      margin: 20px 0 8px;
+      font-weight: 600;
+      background: #F2F7EF;
+      padding: 12px;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      color: #264653;
+    }
+    .custom-footer {
+      text-align: center;
+      padding: 14px 20px;
+      background: #FFFFFF;
+      border-top: 1px solid #E8EDE4;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #264653;
+      font-style: italic;
+    }
+    .hidden { display: none; }
+    button { cursor: pointer; }
+
+    @media (max-width: 450px) {
+      .app-card { border-radius: 40px; }
+      .cell { font-size: 2.2rem; border-radius: 24px; }
+      .board-grid { gap: 10px; max-width: 300px; }
+      .brand h1 { font-size: 1.6rem; }
+      .brand h1 .paw-icon-left, .brand h1 .paw-icon-right { font-size: 1.6rem; }
+      .score-card .player-name { font-size: 0.85rem; }
+      .score-card .player-points { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-card">
+  <div class="brand">
+    <h1>
+      <span class="paw-icon-left">🐾</span>
+      PAW TAC TAIL
+      <span class="paw-icon-right">🐾</span>
+    </h1>
+    <p>Where every move leaves a mark. Fur-real fun for the whole pack!</p>
+  </div>
+
+  <div id="scoreboardContainer">
+    <div class="scoreboard-row" id="liveScoreRow"></div>
+  </div>
+
+  <div id="setupPanel">
+    <div class="setup-panel">
+      <div class="players-setup">
+        <div class="setup-card">
+          <div class="setup-label dog-label">🐕 GOOD DOG</div>
+          <div class="name-suggestion-wrapper">
+            <input type="text" id="p1NameInput" class="setup-name-input" placeholder="Dog's name" value="" autocomplete="off">
+            <ul class="suggestions-list hidden" id="p1Suggestions"></ul>
+          </div>
+          <div class="icon-selector" id="p1IconGroup">
+            <button data-icon="🐕" data-player="0" class="icon-option">🐕</button>
+            <button data-icon="🐈" data-player="0" class="icon-option">🐈</button>
+          </div>
+        </div>
+        <div class="setup-card">
+          <div class="setup-label cat-label">🐱 FELINE FRIEND</div>
+          <div class="name-suggestion-wrapper">
+            <input type="text" id="p2NameInput" class="setup-name-input" placeholder="Cat's name" value="" autocomplete="off">
+            <ul class="suggestions-list hidden" id="p2Suggestions"></ul>
+          </div>
+          <div class="icon-selector" id="p2IconGroup">
+            <button data-icon="🐕" data-player="1" class="icon-option">🐕</button>
+            <button data-icon="🐈" data-player="1" class="icon-option">🐈</button>
+          </div>
+        </div>
+      </div>
+      <div class="rounds-setup">
+        <label>🏆 FIGHT FOR (ODD ROUNDS)</label>
+        <div class="rounds-control">
+          <input type="number" id="roundsTarget" class="rounds-number-input" value="3" step="2" min="1" max="15">
+        </div>
+      </div>
+      <button id="startGameBtn" class="start-duel-btn">✨ START PAW MATCH ✨</button>
+    </div>
+  </div>
+
+  <div id="gameArena" class="hidden">
+    <div class="control-bar">
+      <span class="round-badge" id="roundIndicator">Round 1</span>
+      <div class="action-buttons">
+        <button id="backToSetupBtn" class="back-btn">← BACK</button>
+        <button id="resetSeriesBtn" class="reset-btn">⟳ RESET</button>
+      </div>
+    </div>
+    <div class="game-arena">
+      <div class="board-grid" id="boardGrid"></div>
+      <div class="status-message" id="statusMsg">Click any paw to start the duel 🐾</div>
+    </div>
+  </div>
+  <div class="custom-footer">✦ winner starts next round · paws crossed ✦</div>
+</div>
+
+<script>
+  let players = {
+    p1: { name: "", symbol: '🐕', displayIcon: '🐕', score: 0, id: 0, type: 'dog' },
+    p2: { name: "", symbol: '🐈', displayIcon: '🐈', score: 0, id: 1, type: 'cat' }
+  };
+  let targetRounds = 3;
+  let currentRound = 1;
+  let matchActive = false;
+  let matchWinnerDeclared = false;
+  let gameActive = false;
+  let roundOver = false;
+  let board = ['', '', '', '', '', '', '', '', ''];
+  let lastRoundWinnerSymbol = null;
+  let currentRoundStarter = '🐕';
+  
+  const setupPanelDiv = document.getElementById('setupPanel');
+  const gameArenaDiv = document.getElementById('gameArena');
+  const startBtn = document.getElementById('startGameBtn');
+  const resetSeriesBtn = document.getElementById('resetSeriesBtn');
+  const backToSetupBtn = document.getElementById('backToSetupBtn');
+  const boardGrid = document.getElementById('boardGrid');
+  const statusMsgSpan = document.getElementById('statusMsg');
+  const roundIndicatorSpan = document.getElementById('roundIndicator');
+  const liveScoreRow = document.getElementById('liveScoreRow');
+  
+  const dogSuggestions = ["Buddy", "Max", "Charlie", "Cooper", "Rocky", "Bear", "Duke", "Tucker", "Oliver", "Jack", "Bentley", "Leo", "Bella", "Daisy", "Coco"];
+  const catSuggestions = ["Luna", "Bella", "Kitty", "Simba", "Oreo", "Cleo", "Nala", "Mochi", "Tiger", "Smokey", "Whiskers", "Milo", "Chloe", "Lucy", "Mimi"];
+  
+  function enforceOdd() {
+    let val = parseInt(document.getElementById('roundsTarget').value, 10);
+    if (isNaN(val)) val = 3;
+    if (val < 1) val = 1;
+    if (val % 2 === 0) val += 1;
+    if (val > 15) val = 15;
+    document.getElementById('roundsTarget').value = val;
+    return val;
+  }
+  
+  function syncPlayersFromSetup() {
+    let p1Name = document.getElementById('p1NameInput').value.trim();
+    let p2Name = document.getElementById('p2NameInput').value.trim();
+    players.p1.name = p1Name === "" ? "Buddy" : p1Name;
+    players.p2.name = p2Name === "" ? "Luna" : p2Name;
+    
+    const p1Active = document.querySelector('#p1IconGroup .icon-option.active');
+    const p2Active = document.querySelector('#p2IconGroup .icon-option.active');
+    let p1Icon = '🐕', p2Icon = '🐈';
+    if (p1Active) p1Icon = p1Active.getAttribute('data-icon');
+    if (p2Active) p2Icon = p2Active.getAttribute('data-icon');
+    
+    if (p1Icon === p2Icon) {
+      p2Icon = (p1Icon === '🐕') ? '🐈' : '🐕';
+      document.querySelectorAll('#p2IconGroup .icon-option').forEach(btn => {
+        if (btn.getAttribute('data-icon') === p2Icon) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+    
+    players.p1.symbol = p1Icon;
+    players.p1.displayIcon = p1Icon;
+    players.p1.type = p1Icon === '🐕' ? 'dog' : 'cat';
+    players.p2.symbol = p2Icon;
+    players.p2.displayIcon = p2Icon;
+    players.p2.type = p2Icon === '🐕' ? 'dog' : 'cat';
+    
+    document.querySelectorAll('#p1IconGroup .icon-option').forEach(btn => {
+      if (btn.getAttribute('data-icon') === players.p1.symbol) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+  
+  function updateScoreboardUI() {
+    let activeTurnSymbol = null;
+    if (matchActive && gameActive && !roundOver && !matchWinnerDeclared) {
+      activeTurnSymbol = getCurrentTurnSymbol();
+    }
+    const isP1Active = (activeTurnSymbol === players.p1.symbol);
+    const isP2Active = (activeTurnSymbol === players.p2.symbol);
+    
+    liveScoreRow.innerHTML = `
+      <div class="score-card dog-card ${isP1Active ? 'active-turn' : ''}">
+        <div class="player-name">
+          <span class="dog-name">${escapeHtml(players.p1.name)}</span>
+          <span class="player-icon">${players.p1.displayIcon}</span>
+        </div>
+        <div class="player-points dog-points">${players.p1.score}</div>
+      </div>
+      <div class="score-card cat-card ${isP2Active ? 'active-turn' : ''}">
+        <div class="player-name">
+          <span class="cat-name">${escapeHtml(players.p2.name)}</span>
+          <span class="player-icon">${players.p2.displayIcon}</span>
+        </div>
+        <div class="player-points cat-points">${players.p2.score}</div>
+      </div>
+    `;
+  }
+  
+  function getCurrentTurnSymbol() {
+    const dogCount = board.filter(c => c === '🐕').length;
+    const catCount = board.filter(c => c === '🐈').length;
+    if (dogCount === catCount) return currentRoundStarter;
+    return (dogCount > catCount) ? '🐈' : '🐕';
+  }
+  
+  function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+  
+  function resetBoardForNewRound() {
+    board = ['', '', '', '', '', '', '', '', ''];
+    roundOver = false;
+    gameActive = true;
+    if (lastRoundWinnerSymbol !== null) currentRoundStarter = lastRoundWinnerSymbol;
+    else if (currentRound === 1 && lastRoundWinnerSymbol === null) currentRoundStarter = '🐕';
+    renderBoard();
+    updateScoreboardUI();
+  }
+  
+  function checkWinner(boardArr) {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (let line of lines) {
+      const [a,b,c] = line;
+      if (boardArr[a] && boardArr[a] === boardArr[b] && boardArr[a] === boardArr[c]) return boardArr[a];
+    }
+    return null;
+  }
+  function isDraw(boardArr) { return boardArr.every(cell => cell !== ''); }
+  
+  function endRound(winnerSymbol) {
+    if (roundOver) return;
+    roundOver = true;
+    gameActive = false;
+    if (winnerSymbol) {
+      if (winnerSymbol === players.p1.symbol) players.p1.score++;
+      else if (winnerSymbol === players.p2.symbol) players.p2.score++;
+      lastRoundWinnerSymbol = winnerSymbol;
+      const winnerName = (winnerSymbol === players.p1.symbol) ? players.p1.name : players.p2.name;
+      const winnerIcon = winnerSymbol;
+      statusMsgSpan.innerText = `🎉 ${winnerName} ${winnerIcon} wins round ${currentRound}! 🎉`;
+    } else {
+      lastRoundWinnerSymbol = null;
+      statusMsgSpan.innerText = `😿 Round ${currentRound} ended in a draw. No points. 😿`;
+    }
+    updateScoreboardUI();
+    const needed = Math.ceil(targetRounds / 2);
+    if (players.p1.score >= needed) {
+      matchWinnerDeclared = true;
+      gameActive = false;
+      statusMsgSpan.innerText = `🏆🏆 CHAMPION: ${players.p1.name} ${players.p1.displayIcon} wins the paw war! 🏆🏆`;
+      renderBoard(); return;
+    } else if (players.p2.score >= needed) {
+      matchWinnerDeclared = true;
+      gameActive = false;
+      statusMsgSpan.innerText = `🏆🏆 CHAMPION: ${players.p2.name} ${players.p2.displayIcon} wins the paw war! 🏆🏆`;
+      renderBoard(); return;
+    }
+    setTimeout(() => {
+      if (!matchWinnerDeclared && matchActive) {
+        currentRound++;
+        resetBoardForNewRound();
+        roundIndicatorSpan.innerText = `🐾 Round ${currentRound} of ${targetRounds} 🐾`;
+        let starterName = (currentRoundStarter === players.p1.symbol) ? players.p1.name : players.p2.name;
+        let starterIcon = currentRoundStarter;
+        statusMsgSpan.innerText = `✨ Round ${currentRound} · ${starterName} ${starterIcon} starts! ✨`;
+        updateScoreboardUI();
+        renderBoard();
+      }
+    }, 1400);
+    renderBoard();
+  }
+  
+  function handleCellClick(idx) {
+    if (!matchActive || !gameActive || roundOver || matchWinnerDeclared) return;
+    if (board[idx] !== '') return;
+    const currentTurn = getCurrentTurnSymbol();
+    board[idx] = currentTurn;
+    renderBoard();
+    const winner = checkWinner(board);
+    if (winner) { endRound(winner); return; }
+    if (isDraw(board)) { endRound(null); return; }
+    updateScoreboardUI();
+    const nextTurn = getCurrentTurnSymbol();
+    const nextName = (nextTurn === players.p1.symbol) ? players.p1.name : players.p2.name;
+    statusMsgSpan.innerText = `${nextName}'s turn (${nextTurn}) — make a mark! 🐾`;
+  }
+  
+  function renderBoard() {
+    boardGrid.innerHTML = '';
+    let winCells = [];
+    if (!roundOver && !matchWinnerDeclared) {
+      const winComb = checkWinner(board);
+      if (winComb) {
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for (let line of lines) {
+          const [a,b,c] = line;
+          if (board[a] && board[a] === winComb && board[a] === board[b] && board[a] === board[c]) {
+            winCells = [a,b,c]; break;
+          }
+        }
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      if (board[i] === '🐕') cell.classList.add('dog-cell');
+      else if (board[i] === '🐈') cell.classList.add('cat-cell');
+      if (winCells.includes(i)) cell.classList.add('win-cell');
+      cell.textContent = board[i];
+      cell.addEventListener('click', (idx => () => handleCellClick(idx))(i));
+      boardGrid.appendChild(cell);
+    }
+  }
+  
+  function startMatch() {
+    syncPlayersFromSetup();
+    targetRounds = enforceOdd();
+    players.p1.score = 0; players.p2.score = 0;
+    currentRound = 1;
+    matchWinnerDeclared = false;
+    lastRoundWinnerSymbol = null;
+    currentRoundStarter = '🐕';
+    roundOver = false;
+    gameActive = true;
+    matchActive = true;
+    board = ['', '', '', '', '', '', '', '', ''];
+    updateScoreboardUI();
+    resetBoardForNewRound();
+    roundIndicatorSpan.innerText = `🐾 Round 1 of ${targetRounds} 🐾`;
+    statusMsgSpan.innerText = `🐕 ${players.p1.name}(${players.p1.displayIcon}) vs ${players.p2.name}(${players.p2.displayIcon}) · 🐕 starts!`;
+    setupPanelDiv.classList.add('hidden');
+    gameArenaDiv.classList.remove('hidden');
+    renderBoard();
+  }
+  
+  function resetMatchSeries() {
+    syncPlayersFromSetup();
+    targetRounds = enforceOdd();
+    players.p1.score = 0; players.p2.score = 0;
+    currentRound = 1;
+    matchWinnerDeclared = false;
+    lastRoundWinnerSymbol = null;
+    currentRoundStarter = '🐕';
+    roundOver = false;
+    gameActive = true;
+    matchActive = true;
+    board = ['', '', '', '', '', '', '', '', ''];
+    updateScoreboardUI();
+    resetBoardForNewRound();
+    roundIndicatorSpan.innerText = `🐾 Round 1 of ${targetRounds} 🐾`;
+    statusMsgSpan.innerText = `⟳ Paws reset! First move: 🐕 · best of ${targetRounds}`;
+    renderBoard();
+    setupPanelDiv.classList.add('hidden');
+    gameArenaDiv.classList.remove('hidden');
+  }
+  
+  function backToSettings() {
+    matchActive = false;
+    setupPanelDiv.classList.remove('hidden');
+    gameArenaDiv.classList.add('hidden');
+    syncPlayersFromSetup();
+    updateScoreboardUI();
+  }
+  
+  function setupSuggestions(inputId, suggestionId, suggestionsArray) {
+    const input = document.getElementById(inputId);
+    const ul = document.getElementById(suggestionId);
+    const show = () => {
+      const val = input.value.trim().toLowerCase();
+      if (!val) { ul.classList.add('hidden'); return; }
+      const filtered = suggestionsArray.filter(s => s.toLowerCase().includes(val));
+      if (!filtered.length) { ul.classList.add('hidden'); return; }
+      ul.innerHTML = filtered.map(sugg => `<li>${sugg}</li>`).join('');
+      ul.querySelectorAll('li').forEach(li => {
+        li.addEventListener('click', () => {
+          input.value = li.textContent;
+          ul.classList.add('hidden');
+          if (!matchActive) { syncPlayersFromSetup(); updateScoreboardUI(); }
+        });
+      });
+      ul.classList.remove('hidden');
+    };
+    input.addEventListener('input', show);
+    input.addEventListener('focus', show);
+    document.addEventListener('click', (e) => { if (!ul.contains(e.target) && e.target !== input) ul.classList.add('hidden'); });
+  }
+  setupSuggestions('p1NameInput', 'p1Suggestions', dogSuggestions);
+  setupSuggestions('p2NameInput', 'p2Suggestions', catSuggestions);
+  
+  function bindIcons() {
+    document.querySelectorAll('#p1IconGroup .icon-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.getAttribute('data-icon');
+        players.p1.symbol = icon;
+        players.p1.displayIcon = icon;
+        players.p1.type = icon === '🐕' ? 'dog' : 'cat';
+        document.querySelectorAll('#p1IconGroup .icon-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (players.p2.symbol === players.p1.symbol) {
+          const newIcon = (players.p1.symbol === '🐕') ? '🐈' : '🐕';
+          players.p2.symbol = newIcon;
+          players.p2.displayIcon = newIcon;
+          players.p2.type = newIcon === '🐕' ? 'dog' : 'cat';
+          document.querySelectorAll('#p2IconGroup .icon-option').forEach(b => {
+            if (b.getAttribute('data-icon') === newIcon) b.classList.add('active');
+            else b.classList.remove('active');
+          });
+        }
+        updateScoreboardUI();
+      });
+    });
+    document.querySelectorAll('#p2IconGroup .icon-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.getAttribute('data-icon');
+        players.p2.symbol = icon;
+        players.p2.displayIcon = icon;
+        players.p2.type = icon === '🐕' ? 'dog' : 'cat';
+        document.querySelectorAll('#p2IconGroup .icon-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (players.p1.symbol === players.p2.symbol) {
+          const newIcon = (players.p2.symbol === '🐕') ? '🐈' : '🐕';
+          players.p1.symbol = newIcon;
+          players.p1.displayIcon = newIcon;
+          players.p1.type = newIcon === '🐕' ? 'dog' : 'cat';
+          document.querySelectorAll('#p1IconGroup .icon-option').forEach(b => {
+            if (b.getAttribute('data-icon') === newIcon) b.classList.add('active');
+            else b.classList.remove('active');
+          });
+        }
+        updateScoreboardUI();
+      });
+    });
+  }
+  
+  startBtn.addEventListener('click', startMatch);
+  resetSeriesBtn.addEventListener('click', resetMatchSeries);
+  backToSetupBtn.addEventListener('click', backToSettings);
+  document.getElementById('roundsTarget').addEventListener('change', enforceOdd);
+  enforceOdd();
+  bindIcons();
+  syncPlayersFromSetup();
+  updateScoreboardUI();
+</script>
+</body>
+</html>
